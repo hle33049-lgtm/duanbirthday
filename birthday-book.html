@@ -1,0 +1,928 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Happy Birthday 🎂</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400;0,700;1,400&family=Caveat:wght@400;600;700&family=Cormorant+Garamond:ital,wght@0,300;1,300;1,600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --gold: #f5c842;
+    --rose: #e8567a;
+    --blush: #ffd6e0;
+    --deep: #1a0a2e;
+    --cream: #fdf6ec;
+    --ink: #2c1810;
+    --sage: #8fbc8f;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    background: radial-gradient(ellipse at 30% 20%, #1a0a2e 0%, #0d0520 40%, #050010 100%);
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    font-family: 'Cormorant Garamond', serif;
+  }
+
+  /* ─── Stars background ─── */
+  .stars {
+    position: fixed; inset: 0; pointer-events: none; z-index: 0;
+  }
+  .star {
+    position: absolute;
+    background: white;
+    border-radius: 50%;
+    animation: twinkle var(--d, 3s) ease-in-out infinite var(--delay, 0s);
+  }
+  @keyframes twinkle {
+    0%, 100% { opacity: 0.2; transform: scale(1); }
+    50% { opacity: 1; transform: scale(1.4); }
+  }
+
+  /* ─── Book container ─── */
+  .scene {
+    perspective: 2000px;
+    position: relative;
+    z-index: 10;
+  }
+
+  .book-wrapper {
+    width: 800px;
+    height: 560px;
+    position: relative;
+    transform-style: preserve-3d;
+  }
+
+  /* ─── Navigation dots ─── */
+  .nav-dots {
+    position: fixed;
+    bottom: 32px;
+    left: 50%;
+    transform: translateX(-50%);
+    display: flex;
+    gap: 12px;
+    z-index: 100;
+  }
+  .dot {
+    width: 10px; height: 10px;
+    border-radius: 50%;
+    background: rgba(255,255,255,0.3);
+    border: 1px solid rgba(255,255,255,0.5);
+    cursor: pointer;
+    transition: all 0.3s;
+  }
+  .dot.active {
+    background: var(--gold);
+    border-color: var(--gold);
+    box-shadow: 0 0 12px var(--gold);
+    transform: scale(1.3);
+  }
+
+  /* ─── Arrow buttons ─── */
+  .arrow-btn {
+    position: fixed;
+    top: 50%;
+    transform: translateY(-50%);
+    background: rgba(245,200,66,0.15);
+    border: 1px solid rgba(245,200,66,0.4);
+    color: var(--gold);
+    width: 48px; height: 48px;
+    border-radius: 50%;
+    font-size: 20px;
+    cursor: pointer;
+    z-index: 100;
+    display: flex; align-items: center; justify-content: center;
+    transition: all 0.3s;
+    backdrop-filter: blur(8px);
+  }
+  .arrow-btn:hover { background: rgba(245,200,66,0.3); transform: translateY(-50%) scale(1.1); }
+  .arrow-btn:disabled { opacity: 0.2; cursor: default; }
+  #prev-btn { left: 24px; }
+  #next-btn { right: 24px; }
+
+  /* ─── Page base ─── */
+  .page {
+    position: absolute;
+    width: 100%; height: 100%;
+    border-radius: 4px 20px 20px 4px;
+    transition: transform 0.8s cubic-bezier(0.645, 0.045, 0.355, 1.000),
+                opacity 0.5s ease;
+    transform-origin: left center;
+    backface-visibility: hidden;
+    display: none;
+  }
+  .page.active { display: flex; }
+  .page.flip-out {
+    display: flex;
+    animation: flipOut 0.7s cubic-bezier(0.645, 0.045, 0.355, 1.000) forwards;
+  }
+  .page.flip-in {
+    display: flex;
+    animation: flipIn 0.7s cubic-bezier(0.645, 0.045, 0.355, 1.000) forwards;
+  }
+  @keyframes flipOut {
+    0%   { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+    100% { transform: perspective(1200px) rotateY(-90deg); opacity: 0; }
+  }
+  @keyframes flipIn {
+    0%   { transform: perspective(1200px) rotateY(90deg); opacity: 0; }
+    100% { transform: perspective(1200px) rotateY(0deg); opacity: 1; }
+  }
+
+  /* ════════════════════════════
+     PAGE 1 — COVER
+  ════════════════════════════ */
+  #page1 {
+    background: linear-gradient(135deg, #1a0535 0%, #3d1060 40%, #1a0535 100%);
+    border-radius: 4px 20px 20px 4px;
+    overflow: hidden;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    position: relative;
+  }
+
+  .cover-border {
+    position: absolute;
+    inset: 12px;
+    border: 1px solid rgba(245,200,66,0.4);
+    border-radius: 16px;
+    pointer-events: none;
+  }
+  .cover-border::after {
+    content: '';
+    position: absolute;
+    inset: 6px;
+    border: 1px solid rgba(245,200,66,0.15);
+    border-radius: 10px;
+  }
+
+  .cover-ornament {
+    position: absolute;
+    width: 100%; height: 100%;
+    pointer-events: none;
+    overflow: hidden;
+  }
+  .cover-ornament svg { width: 100%; height: 100%; }
+
+  .photo-frame {
+    width: 160px; height: 160px;
+    border-radius: 50%;
+    border: 3px solid var(--gold);
+    box-shadow: 0 0 0 6px rgba(245,200,66,0.15), 0 0 40px rgba(245,200,66,0.3);
+    overflow: hidden;
+    margin-bottom: 24px;
+    position: relative;
+    z-index: 2;
+    animation: float 3s ease-in-out infinite;
+  }
+  @keyframes float {
+    0%, 100% { transform: translateY(0); }
+    50% { transform: translateY(-8px); }
+  }
+
+  .photo-frame img {
+    width: 100%; height: 100%;
+    object-fit: cover;
+  }
+
+  .photo-placeholder {
+    width: 100%; height: 100%;
+    background: linear-gradient(135deg, #e8567a, #f5c842);
+    display: flex; align-items: center; justify-content: center;
+    font-size: 56px;
+  }
+
+  .cover-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 32px;
+    font-weight: 700;
+    color: var(--gold);
+    text-align: center;
+    position: relative; z-index: 2;
+    text-shadow: 0 0 30px rgba(245,200,66,0.5);
+    letter-spacing: 1px;
+  }
+
+  .cover-subtitle {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: rgba(255,214,224,0.85);
+    text-align: center;
+    margin-top: 6px;
+    position: relative; z-index: 2;
+  }
+
+  .open-btn {
+    margin-top: 28px;
+    padding: 12px 32px;
+    background: transparent;
+    border: 1.5px solid var(--gold);
+    color: var(--gold);
+    font-family: 'Caveat', cursive;
+    font-size: 17px;
+    border-radius: 30px;
+    cursor: pointer;
+    letter-spacing: 1px;
+    position: relative; z-index: 2;
+    transition: all 0.3s;
+    animation: pulse-btn 2s ease-in-out infinite;
+  }
+  .open-btn:hover {
+    background: var(--gold);
+    color: var(--deep);
+    transform: scale(1.05);
+    box-shadow: 0 0 20px rgba(245,200,66,0.4);
+  }
+  @keyframes pulse-btn {
+    0%, 100% { box-shadow: 0 0 0 0 rgba(245,200,66,0.4); }
+    50% { box-shadow: 0 0 0 10px rgba(245,200,66,0); }
+  }
+
+  .sparkles {
+    position: absolute; inset: 0; pointer-events: none;
+  }
+  .sparkle {
+    position: absolute;
+    width: 4px; height: 4px;
+    background: var(--gold);
+    border-radius: 50%;
+    animation: sparkle-anim var(--sd, 2.5s) ease-in-out infinite var(--sdelay, 0s);
+  }
+  @keyframes sparkle-anim {
+    0%, 100% { opacity: 0; transform: scale(0); }
+    50% { opacity: 1; transform: scale(1); }
+  }
+
+  /* ════════════════════════════
+     PAGE 2 — LETTER
+  ════════════════════════════ */
+  #page2 {
+    background: var(--cream);
+    flex-direction: column;
+    padding: 48px 56px;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .paper-texture {
+    position: absolute; inset: 0;
+    background-image:
+      repeating-linear-gradient(0deg, transparent, transparent 27px, rgba(150,130,100,0.08) 27px, rgba(150,130,100,0.08) 28px),
+      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='200' height='200'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.65' numOctaves='3' stitchTiles='stitch'/%3E%3CfeColorMatrix type='saturate' values='0'/%3E%3C/filter%3E%3Crect width='200' height='200' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+  }
+
+  .letter-margin-line {
+    position: absolute;
+    left: 72px; top: 0; bottom: 0;
+    width: 1px;
+    background: rgba(232,86,122,0.2);
+    pointer-events: none;
+  }
+
+  .letter-header {
+    font-family: 'Caveat', cursive;
+    font-size: 13px;
+    color: #999;
+    letter-spacing: 2px;
+    text-transform: uppercase;
+    margin-bottom: 20px;
+    margin-left: 10px;
+  }
+
+  .letter-to {
+    font-family: 'Caveat', cursive;
+    font-size: 26px;
+    color: var(--rose);
+    font-weight: 600;
+    margin-bottom: 20px;
+    margin-left: 10px;
+  }
+
+  .letter-body {
+    font-family: 'Caveat', cursive;
+    font-size: 20px;
+    color: var(--ink);
+    line-height: 1.9;
+    margin-left: 10px;
+    flex: 1;
+  }
+
+  .letter-body p { margin-bottom: 16px; }
+
+  .letter-highlight {
+    color: var(--rose);
+    font-weight: 600;
+  }
+
+  .letter-footer {
+    font-family: 'Caveat', cursive;
+    font-size: 18px;
+    color: #888;
+    font-style: italic;
+    text-align: right;
+    margin-top: 20px;
+    padding-right: 8px;
+    cursor: pointer;
+    transition: color 0.3s;
+  }
+  .letter-footer:hover { color: var(--rose); }
+
+  .letter-signature {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 22px;
+    color: var(--rose);
+    margin-top: 12px;
+    text-align: right;
+    padding-right: 8px;
+  }
+
+  .wax-seal {
+    position: absolute;
+    right: 32px;
+    top: 32px;
+    width: 56px; height: 56px;
+    background: radial-gradient(circle, #e8567a, #c0395e);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    box-shadow: 0 3px 12px rgba(232,86,122,0.4);
+    font-size: 22px;
+    transform: rotate(-15deg);
+  }
+
+  /* ════════════════════════════
+     PAGE 3 — CELEBRATION
+  ════════════════════════════ */
+  #page3 {
+    background: linear-gradient(135deg, #0a001f 0%, #1a0035 50%, #0a0015 100%);
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    position: relative;
+  }
+
+  #fireworks-canvas {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 1;
+  }
+
+  .celebration-content {
+    position: relative;
+    z-index: 5;
+    text-align: center;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+  }
+
+  .neon-name {
+    font-family: 'Playfair Display', serif;
+    font-size: 52px;
+    font-weight: 700;
+    font-style: italic;
+    color: #fff;
+    letter-spacing: 3px;
+    animation: neon-flicker 3s ease-in-out infinite;
+    text-shadow:
+      0 0 7px #fff,
+      0 0 10px #fff,
+      0 0 21px #fff,
+      0 0 42px var(--rose),
+      0 0 82px var(--rose),
+      0 0 92px var(--rose);
+  }
+  @keyframes neon-flicker {
+    0%, 100% { opacity: 1; }
+    92% { opacity: 1; }
+    93% { opacity: 0.8; }
+    94% { opacity: 1; }
+    96% { opacity: 0.6; }
+    97% { opacity: 1; }
+  }
+
+  .neon-date {
+    font-family: 'Caveat', cursive;
+    font-size: 22px;
+    color: var(--gold);
+    letter-spacing: 4px;
+    margin-top: 6px;
+    text-shadow: 0 0 20px rgba(245,200,66,0.6);
+    animation: pulse-glow 2s ease-in-out infinite;
+  }
+  @keyframes pulse-glow {
+    0%, 100% { text-shadow: 0 0 20px rgba(245,200,66,0.4); }
+    50% { text-shadow: 0 0 40px rgba(245,200,66,0.8), 0 0 60px rgba(245,200,66,0.4); }
+  }
+
+  .wishes-orbit {
+    position: relative;
+    width: 340px; height: 340px;
+    margin: 8px auto;
+  }
+
+  .orbit-center {
+    position: absolute;
+    top: 50%; left: 50%;
+    transform: translate(-50%, -50%);
+    width: 80px; height: 80px;
+    background: radial-gradient(circle, rgba(232,86,122,0.3), transparent);
+    border: 1.5px solid rgba(232,86,122,0.5);
+    border-radius: 50%;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 36px;
+    animation: orbit-pulse 2s ease-in-out infinite;
+  }
+  @keyframes orbit-pulse {
+    0%, 100% { transform: translate(-50%, -50%) scale(1); }
+    50% { transform: translate(-50%, -50%) scale(1.1); }
+  }
+
+  .wish-tag {
+    position: absolute;
+    top: 50%; left: 50%;
+    font-family: 'Caveat', cursive;
+    font-size: 15px;
+    font-weight: 600;
+    padding: 6px 14px;
+    border-radius: 20px;
+    white-space: nowrap;
+    transform-origin: 0 0;
+    animation: orbit-spin var(--duration, 8s) linear infinite var(--delay, 0s);
+  }
+  @keyframes orbit-spin {
+    from { transform: rotate(var(--start-angle, 0deg)) translateX(var(--radius, 130px)) rotate(calc(-1 * var(--start-angle, 0deg))); }
+    to   { transform: rotate(calc(var(--start-angle, 0deg) + 360deg)) translateX(var(--radius, 130px)) rotate(calc(-1 * (var(--start-angle, 0deg) + 360deg))); }
+  }
+
+  .big-wish {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 18px;
+    color: rgba(255,255,255,0.9);
+    text-align: center;
+    line-height: 1.7;
+    padding: 0 20px;
+    text-shadow: 0 2px 20px rgba(232,86,122,0.5);
+    animation: fadeInUp 1s ease 0.5s both;
+  }
+  @keyframes fadeInUp {
+    from { opacity: 0; transform: translateY(20px); }
+    to { opacity: 1; transform: translateY(0); }
+  }
+
+  /* Confetti canvas */
+  #confetti-canvas {
+    position: absolute; inset: 0;
+    pointer-events: none;
+    z-index: 2;
+  }
+
+  /* ─── Particle text animation ─── */
+  .particle-text-wrap {
+    position: relative;
+    display: inline-block;
+    overflow: visible;
+  }
+
+  /* ─── Book spine shadow ─── */
+  .book-spine {
+    position: absolute;
+    left: -8px; top: 0; bottom: 0;
+    width: 16px;
+    background: linear-gradient(to right, rgba(0,0,0,0.5), rgba(100,50,150,0.2));
+    border-radius: 4px 0 0 4px;
+    z-index: 20;
+  }
+  .book-shadow {
+    position: absolute;
+    right: -24px; top: 20px; bottom: 20px;
+    width: 24px;
+    background: linear-gradient(to right, rgba(0,0,0,0.4), transparent);
+    z-index: 1;
+  }
+
+  /* responsive */
+  @media (max-width: 860px) {
+    .book-wrapper { width: 95vw; height: 90vw; max-height: 80vh; }
+    .neon-name { font-size: 32px; }
+    .wishes-orbit { width: 240px; height: 240px; }
+    #page2 { padding: 32px 28px; }
+    .cover-title { font-size: 22px; }
+  }
+</style>
+</head>
+<body>
+
+<!-- Stars -->
+<div class="stars" id="stars"></div>
+
+<!-- Arrow buttons -->
+<button class="arrow-btn" id="prev-btn" disabled>&#8592;</button>
+<button class="arrow-btn" id="next-btn">&#8594;</button>
+
+<!-- Navigation dots -->
+<div class="nav-dots">
+  <div class="dot active" data-page="0"></div>
+  <div class="dot" data-page="1"></div>
+  <div class="dot" data-page="2"></div>
+</div>
+
+<!-- Book -->
+<div class="scene">
+  <div class="book-wrapper" id="book">
+    <div class="book-spine"></div>
+    <div class="book-shadow"></div>
+
+    <!-- ══ PAGE 1: COVER ══ -->
+    <div class="page active" id="page1">
+      <div class="cover-border"></div>
+
+      <!-- Decorative SVG ornaments -->
+      <div class="cover-ornament">
+        <svg viewBox="0 0 800 560" xmlns="http://www.w3.org/2000/svg">
+          <g opacity="0.15" stroke="#f5c842" fill="none" stroke-width="0.5">
+            <path d="M40,40 Q400,10 760,40 Q790,280 760,520 Q400,550 40,520 Q10,280 40,40Z"/>
+          </g>
+          <!-- corner flowers -->
+          <g opacity="0.25" fill="#f5c842">
+            <circle cx="60" cy="60" r="3"/>
+            <circle cx="80" cy="60" r="1.5"/>
+            <circle cx="60" cy="80" r="1.5"/>
+            <circle cx="740" cy="60" r="3"/>
+            <circle cx="720" cy="60" r="1.5"/>
+            <circle cx="740" cy="80" r="1.5"/>
+            <circle cx="60" cy="500" r="3"/>
+            <circle cx="80" cy="500" r="1.5"/>
+            <circle cx="60" cy="480" r="1.5"/>
+            <circle cx="740" cy="500" r="3"/>
+            <circle cx="720" cy="500" r="1.5"/>
+            <circle cx="740" cy="480" r="1.5"/>
+          </g>
+        </svg>
+      </div>
+
+      <!-- Sparkles -->
+      <div class="sparkles" id="cover-sparkles"></div>
+
+      <!-- Photo -->
+      <div class="photo-frame">
+        <div class="photo-placeholder">🌸</div>
+      </div>
+
+      <div class="cover-title">Happy Birthday,<br><span style="color:#ffd6e0;font-style:italic;">[Tên Bạn]!</span></div>
+      <div class="cover-subtitle">✨ Một điều đặc biệt dành riêng cho bạn ✨</div>
+
+      <button class="open-btn" onclick="goToPage(1)">
+        📖 Mở cuốn sách kỷ niệm này nhé...
+      </button>
+    </div>
+
+    <!-- ══ PAGE 2: LETTER ══ -->
+    <div class="page" id="page2">
+      <div class="paper-texture"></div>
+      <div class="letter-margin-line"></div>
+      <div class="wax-seal">💌</div>
+
+      <div class="letter-header">— Bức thư gửi gắm —</div>
+      <div class="letter-to">Gửi [Tên Bạn] thân mến,</div>
+
+      <div class="letter-body">
+        <p>Lại một năm nữa trôi qua... và mình vẫn còn nhớ như in cái ngày chúng mình lần đầu gặp nhau,
+          <span class="letter-highlight">vụng về, buồn cười, và thật ấm áp</span> làm sao.
+        </p>
+        <p>Cảm ơn bạn vì đã luôn ở đó — những lúc mình cần một người lắng nghe,
+          những lúc mình cần một tiếng cười. Bạn là <span class="letter-highlight">món quà quý giá nhất</span>
+          mà cuộc đời đã tặng cho mình.
+        </p>
+        <p>Chúc mừng sinh nhật nhé, người bạn của những điều tuyệt vời. Mong bạn luôn
+          <span class="letter-highlight">vui vẻ, khỏe mạnh và xinh đẹp</span> mỗi ngày! 🌸
+        </p>
+      </div>
+
+      <div class="letter-footer" onclick="goToPage(2)">
+        → Lật trang xem điều bất ngờ tiếp theo nhé...
+      </div>
+      <div class="letter-signature">Người bạn của bạn 💕</div>
+    </div>
+
+    <!-- ══ PAGE 3: CELEBRATION ══ -->
+    <div class="page" id="page3">
+      <canvas id="fireworks-canvas"></canvas>
+      <canvas id="confetti-canvas"></canvas>
+
+      <div class="celebration-content">
+        <div class="neon-name">[Tên Bạn]</div>
+        <div class="neon-date">✦ Chúc mừng sinh nhật ✦</div>
+
+        <div class="wishes-orbit">
+          <div class="orbit-center">🎂</div>
+          <!-- Wish tags injected by JS -->
+        </div>
+
+        <div class="big-wish">
+          Nguyện cho mọi điều bạn mơ ước<br>đều trở thành hiện thực hôm nay và mãi mãi
+        </div>
+      </div>
+    </div>
+
+  </div><!-- /book-wrapper -->
+</div><!-- /scene -->
+
+<script>
+// ─── Utility ───────────────────────────────────────────
+const rand = (a, b) => Math.random() * (b - a) + a;
+const randInt = (a, b) => Math.floor(rand(a, b));
+
+// ─── Stars ─────────────────────────────────────────────
+(function createStars() {
+  const c = document.getElementById('stars');
+  for (let i = 0; i < 120; i++) {
+    const s = document.createElement('div');
+    s.className = 'star';
+    const sz = rand(0.5, 2.5);
+    s.style.cssText = `
+      width:${sz}px; height:${sz}px;
+      left:${rand(0,100)}%;
+      top:${rand(0,100)}%;
+      --d:${rand(2,5)}s;
+      --delay:-${rand(0,5)}s;
+    `;
+    c.appendChild(s);
+  }
+})();
+
+// ─── Cover sparkles ─────────────────────────────────────
+(function createSparkles() {
+  const c = document.getElementById('cover-sparkles');
+  const positions = [
+    [10,20],[20,70],[80,15],[75,75],[50,10],[15,50],[85,50],
+    [35,85],[65,20],[90,60],[25,30],[55,90],[40,50],[70,40]
+  ];
+  positions.forEach(([x, y], i) => {
+    const s = document.createElement('div');
+    s.className = 'sparkle';
+    s.style.cssText = `left:${x}%;top:${y}%;--sd:${rand(1.5,4)}s;--sdelay:-${rand(0,3)}s;`;
+    c.appendChild(s);
+  });
+})();
+
+// ─── Page flip logic ────────────────────────────────────
+let currentPage = 0;
+const pages = [document.getElementById('page1'), document.getElementById('page2'), document.getElementById('page3')];
+const dots = document.querySelectorAll('.dot');
+const prevBtn = document.getElementById('prev-btn');
+const nextBtn = document.getElementById('next-btn');
+let isAnimating = false;
+
+function goToPage(idx) {
+  if (isAnimating || idx === currentPage || idx < 0 || idx >= pages.length) return;
+  isAnimating = true;
+
+  const oldPage = pages[currentPage];
+  const newPage = pages[idx];
+  const goingForward = idx > currentPage;
+
+  oldPage.classList.remove('active');
+  oldPage.classList.add(goingForward ? 'flip-out' : 'flip-out-back');
+
+  setTimeout(() => {
+    oldPage.classList.remove('flip-out', 'flip-out-back');
+    oldPage.style.display = 'none';
+
+    newPage.style.display = 'flex';
+    newPage.classList.add(goingForward ? 'flip-in' : 'flip-in-back');
+
+    requestAnimationFrame(() => {
+      newPage.classList.add('active');
+      if (idx === 2) startCelebration();
+    });
+
+    setTimeout(() => {
+      newPage.classList.remove('flip-in', 'flip-in-back');
+      isAnimating = false;
+    }, 700);
+
+    currentPage = idx;
+    updateControls();
+  }, 650);
+}
+
+function updateControls() {
+  prevBtn.disabled = currentPage === 0;
+  nextBtn.disabled = currentPage === pages.length - 1;
+  dots.forEach((d, i) => d.classList.toggle('active', i === currentPage));
+}
+
+prevBtn.addEventListener('click', () => goToPage(currentPage - 1));
+nextBtn.addEventListener('click', () => goToPage(currentPage + 1));
+dots.forEach(d => d.addEventListener('click', () => goToPage(+d.dataset.page)));
+
+// Keyboard nav
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowRight') goToPage(currentPage + 1);
+  if (e.key === 'ArrowLeft')  goToPage(currentPage - 1);
+});
+
+// ─── Wish tags orbit ────────────────────────────────────
+const wishes = [
+  { text: '💫 Vui vẻ', color: '#f5c842', bg: 'rgba(245,200,66,0.15)' },
+  { text: '🌸 Xinh đẹp', color: '#ff8fab', bg: 'rgba(255,143,171,0.15)' },
+  { text: '✨ Thành công', color: '#a8edea', bg: 'rgba(168,237,234,0.15)' },
+  { text: '💖 Hạnh phúc', color: '#f5c842', bg: 'rgba(245,200,66,0.15)' },
+  { text: '🌟 Sức khỏe', color: '#b5ead7', bg: 'rgba(181,234,215,0.15)' },
+  { text: '🦋 Tự do', color: '#c9b1ff', bg: 'rgba(201,177,255,0.15)' },
+];
+
+const orbit = document.querySelector('.wishes-orbit');
+const orbitRadius = 120;
+wishes.forEach((w, i) => {
+  const angle = (360 / wishes.length) * i;
+  const tag = document.createElement('div');
+  tag.className = 'wish-tag';
+  tag.textContent = w.text;
+  tag.style.cssText = `
+    color: ${w.color};
+    background: ${w.bg};
+    border: 1px solid ${w.color}55;
+    --start-angle: ${angle}deg;
+    --radius: ${orbitRadius}px;
+    --duration: ${rand(9,14)}s;
+    --delay: -${rand(0,8)}s;
+    left: calc(50% - 50px);
+    top: calc(50% - 15px);
+    margin-left: -30px;
+    margin-top: -14px;
+  `;
+  orbit.appendChild(tag);
+});
+
+// ─── Celebration: Fireworks + Confetti ──────────────────
+let celebrationStarted = false;
+
+function startCelebration() {
+  if (celebrationStarted) return;
+  celebrationStarted = true;
+  initFireworks();
+  initConfetti();
+}
+
+/* FIREWORKS */
+function initFireworks() {
+  const canvas = document.getElementById('fireworks-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+  resize();
+
+  const particles = [];
+  const colors = ['#f5c842','#e8567a','#a8edea','#c9b1ff','#ffd6e0','#b5ead7','#ff8fab','#fff'];
+
+  class Particle {
+    constructor(x, y, color) {
+      this.x = x; this.y = y;
+      this.color = color;
+      const angle = rand(0, Math.PI * 2);
+      const speed = rand(1.5, 5);
+      this.vx = Math.cos(angle) * speed;
+      this.vy = Math.sin(angle) * speed;
+      this.alpha = 1;
+      this.decay = rand(0.012, 0.022);
+      this.radius = rand(1.5, 3);
+      this.gravity = 0.08;
+    }
+    update() {
+      this.x += this.vx;
+      this.y += this.vy;
+      this.vy += this.gravity;
+      this.vx *= 0.98;
+      this.alpha -= this.decay;
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.alpha;
+      ctx.fillStyle = this.color;
+      ctx.shadowBlur = 6;
+      ctx.shadowColor = this.color;
+      ctx.beginPath();
+      ctx.arc(this.x, this.y, this.radius, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+    }
+  }
+
+  function launch() {
+    const x = rand(canvas.width * 0.2, canvas.width * 0.8);
+    const y = rand(canvas.height * 0.1, canvas.height * 0.5);
+    const color = colors[randInt(0, colors.length)];
+    const count = randInt(60, 100);
+    for (let i = 0; i < count; i++) particles.push(new Particle(x, y, color));
+  }
+
+  function animate() {
+    requestAnimationFrame(animate);
+    ctx.fillStyle = 'rgba(10,0,31,0.15)';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+    for (let i = particles.length - 1; i >= 0; i--) {
+      particles[i].update();
+      particles[i].draw();
+      if (particles[i].alpha <= 0) particles.splice(i, 1);
+    }
+  }
+
+  animate();
+  launch();
+  setInterval(launch, 1200);
+  setTimeout(() => setInterval(launch, 2000), 6000);
+}
+
+/* CONFETTI */
+function initConfetti() {
+  const canvas = document.getElementById('confetti-canvas');
+  const ctx = canvas.getContext('2d');
+
+  function resize() {
+    const rect = canvas.parentElement.getBoundingClientRect();
+    canvas.width = rect.width;
+    canvas.height = rect.height;
+  }
+  resize();
+
+  const pieces = [];
+  const colors = ['#f5c842','#e8567a','#a8edea','#c9b1ff','#ffd6e0','#b5ead7'];
+  const shapes = ['rect', 'circle', 'triangle'];
+
+  class Confetti {
+    constructor() { this.reset(true); }
+    reset(initial = false) {
+      this.x = rand(0, canvas.width);
+      this.y = initial ? rand(-50, canvas.height) : rand(-60, -10);
+      this.size = rand(5, 12);
+      this.color = colors[randInt(0, colors.length)];
+      this.shape = shapes[randInt(0, shapes.length)];
+      this.speed = rand(0.8, 2.5);
+      this.wobble = rand(0, Math.PI * 2);
+      this.wobbleSpeed = rand(0.03, 0.08);
+      this.rotation = rand(0, Math.PI * 2);
+      this.rotSpeed = rand(-0.05, 0.05);
+      this.alpha = rand(0.7, 1);
+    }
+    update() {
+      this.y += this.speed;
+      this.wobble += this.wobbleSpeed;
+      this.x += Math.sin(this.wobble) * 1.5;
+      this.rotation += this.rotSpeed;
+      if (this.y > canvas.height + 20) this.reset();
+    }
+    draw() {
+      ctx.save();
+      ctx.globalAlpha = this.alpha;
+      ctx.fillStyle = this.color;
+      ctx.translate(this.x, this.y);
+      ctx.rotate(this.rotation);
+      if (this.shape === 'rect') {
+        ctx.fillRect(-this.size/2, -this.size/4, this.size, this.size/2);
+      } else if (this.shape === 'circle') {
+        ctx.beginPath();
+        ctx.ellipse(0, 0, this.size/2, this.size/4, 0, 0, Math.PI*2);
+        ctx.fill();
+      } else {
+        ctx.beginPath();
+        ctx.moveTo(0, -this.size/2);
+        ctx.lineTo(this.size/2, this.size/2);
+        ctx.lineTo(-this.size/2, this.size/2);
+        ctx.closePath();
+        ctx.fill();
+      }
+      ctx.restore();
+    }
+  }
+
+  for (let i = 0; i < 80; i++) pieces.push(new Confetti());
+
+  function animate() {
+    if (currentPage !== 2) return;
+    requestAnimationFrame(animate);
+    ctx.clearRect(0, 0, canvas.width, canvas.height);
+    pieces.forEach(p => { p.update(); p.draw(); });
+  }
+  animate();
+}
+
+// Restart confetti animation when returning to page 3
+const origGoToPage = goToPage;
+</script>
+</body>
+</html>
